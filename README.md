@@ -1,6 +1,6 @@
 # Acumen
 
-Product fluency for AI. 1 skill, 18 commands, and curated anti-patterns for sharp product thinking.
+Product fluency for AI. 1 skill, 19 commands, and a script that checks the work: sharp product thinking, verified instead of hoped for.
 
 ## Why Acumen?
 
@@ -10,8 +10,13 @@ Every LLM learned from the same generic templates. Without guidance, you get the
 
 Acumen fights that bias with:
 - **A core skill** with 7 domain-specific reference documents ([view source](source/skills/product-thinking/))
-- **18 commands** organized in 6 layers — from context gathering to shipping changelogs
-- **12 named anti-patterns** ("AI Product Slop") that explicitly tell the AI what NOT to produce
+- **19 commands** organized in 6 layers, from context gathering to shipping changelogs
+- **24 named slop tells**: 8 caught mechanically by `acumen.py lint`, 16 left to judgment
+- **One deterministic script** (`acumen.py`, Python 3 stdlib) that checks context files, cross-references, feature proofs, state machine rules, and artifact templates, so mechanical rules are enforced, not remembered
+
+![acumen.py check finding drift, a miscomputed confidence level, and a broken state machine rule with its counterexample path](images/acumen-check.svg)
+
+*Real output on the test fixture after three edits: a renamed analytics event, a hand-typed confidence level, and a support action that reactivates canceled subscriptions.*
 
 ## What's Included
 
@@ -29,7 +34,7 @@ A comprehensive product skill with 7 deep-dive references ([view skill](source/s
 | [Stakeholder Alignment](source/skills/product-thinking/reference/stakeholder-alignment.md) | DACI, disagree-and-commit, managing upward, pre-mortems |
 | [Competitive Intelligence](source/skills/product-thinking/reference/competitive-intelligence.md) | Moat analysis, win/loss, competitive response playbooks |
 
-### 18 Commands in 6 Layers
+### 19 Commands in 6 Layers
 
 #### Context Layer (build & maintain product knowledge)
 
@@ -78,6 +83,7 @@ A comprehensive product skill with 7 deep-dive references ([view skill](source/s
 | `/catchup` | Pull latest code from main and summarize recent changes in product-friendly terms. Also prints a `.acumen/` health snapshot (which files exist, freshness, what's missing) |
 | `/update-acumen` | Fetch the latest Acumen skills from GitHub and update local copies |
 | `/cheatsheet` | Print a quick-reference cheatsheet of all Acumen skills, organized by layer |
+| `/feedback` | Walk through structured feedback and submit it as a GitHub Issue on the Acumen repo |
 
 #### Usage Examples
 
@@ -126,20 +132,18 @@ A comprehensive product skill with 7 deep-dive references ([view skill](source/s
 
 ### Anti-Patterns: AI Product Slop
 
-The skill includes 12 explicit tells of AI product slop:
+24 named tells ([full table](source/skills/product-thinking/SKILL.md#the-slop-test)). Eight are mechanical, so `acumen.py lint` catches them and they must be fixed. The rest need judgment.
 
-1. **Template Filler** - Every section filled, none grounded in what's actually built
-2. **Demographic Persona** - Demographics because real behavior is observed, not assumed
-3. **Inverted Solution** - Problem is the solution described negatively — the real friction was never observed
-4. **Vanity Metric** - Measures things that always go up, not what the product actually tracks
-5. **Feature Checklist** - Flat list with no awareness of what already exists or how it connects
-6. **Generic Risk** - "Technical complexity" — because the actual system was never examined
-7. **Tautology Story** - User story restates the feature because the real job-to-be-done is unknown
-8. **Phantom Feature** - Proposes what already exists — the codebase was never read
-9. **Strategy of Everything** - Lists every direction because without context, nothing can be ruled out
-10. **Feature Roadmap** - Timeline of features with no thesis about what the product is becoming
-11. **Greenfield Spec** - Scopes from scratch, ignoring existing architecture and shipped features
-12. **Consensus Document** - Inoffensive to all because without product evidence, there's nothing to argue from
+| Caught by `acumen.py lint` | Left to judgment |
+|---|---|
+| Placeholder left in (`[date]`, `TBD`) | Template filler · Demographic persona |
+| Unsupported claim ("users want…" with no number or quote) | Inverted solution · Vanity metric |
+| Vague scope ("etc.", "and more") | Phantom feature · Greenfield spec |
+| Missing baseline (target without a current number) | Strategy of everything · Feature roadmap |
+| Free lunch (no "Deliberately not building") | Generic risk · Consensus document |
+| Unprovable (no test and no event) | Kitchen-sink screen · Net-new surface |
+| Buzzword ("seamless", "leverage") | Config escape hatch · Feature checklist |
+| Empty section | Tautology story · Blind spots |
 
 ## Architecture
 
@@ -149,13 +153,13 @@ source/                          # Source of truth
     product-thinking/            # Core skill (not user-invocable)
       SKILL.md
       reference/                 # 7 domain-specific reference docs
+      scripts/acumen.py          # context · check · lint (Python 3 stdlib)
     teach-acumen/SKILL.md        # Context: setup
     scout/SKILL.md               # Context: competitors (+ deep analysis)
     profile/SKILL.md             # Context: personas
     features/                    # Context: feature map
       SKILL.md
       reference/states.md        # State machine contract
-      scripts/check_features.py  # Checker for features + state machines, index and chart generator
     value/SKILL.md               # Context: per-persona value & metrics
     brand/SKILL.md               # Context: DESIGN.md visual identity
     catchup/SKILL.md             # Meta: pull latest code, summarize, & context-health snapshot

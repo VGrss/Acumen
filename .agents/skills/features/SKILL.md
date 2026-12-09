@@ -5,13 +5,11 @@ user-invocable: true
 argument-hint: "[feature, area, or '<entity> states']"
 ---
 
-## MANDATORY PREPARATION
+## Preparation
 
-Invoke /product-thinking — it contains product principles and the **Context Gathering Protocol**. Follow the protocol before proceeding — if no product context exists yet, you MUST run /teach-acumen first.
+Invoke /product-thinking and follow its Context Gathering Protocol (`acumen.py context`). No `.acumen.md`: run /teach-acumen first.
 
----
-
-Mindset: Know what you've built before deciding what to build next. A feature map is only worth what it can prove. Every claim in it points at something a script can find: a persona heading, a route, a file, an event name. What the script can't find is drift; what nobody declared is unproven. Status is computed, never asserted.
+Mindset: a feature map is worth what it can prove. Every claim points at something `acumen.py check` can find. What it can't find is drift, and what nobody declared is unproven. Status is computed, never asserted.
 
 ## The map
 
@@ -24,7 +22,7 @@ Mindset: Know what you've built before deciding what to build next. A feature ma
     subscription.md  # one file per lifecycle (state machine)
 ```
 
-**State machines** (`states/`) map how an entity moves between features: its states, an exact transitions table, and `never:` / `reach:` rules. The same checker verifies them (reachability, dead ends, traps, rules with the shortest counterexample path) and generates each Mermaid chart. **When the request involves a lifecycle, a status field, or a "can X ever happen?" question, read `reference/states.md`** and follow it.
+**State machines** (`states/`) map how an entity moves between features: its states, an exact transitions table, and `never:` / `reach:` rules. `acumen.py check` verifies them (reachability, dead ends, traps, rules with the shortest counterexample path) and generates each Mermaid chart. **When the request involves a lifecycle, a status field, or a "can X ever happen?" question, read `reference/states.md`** and follow it.
 
 ### Feature file contract
 
@@ -49,7 +47,7 @@ Lets a weekly reporter find a past note by title or body text and open it.
 ## What proves it works
 - test: `e2e/search.spec.ts`
 - event: `search_performed`
-- metric: `Search success rate`
+- metric: `search-success-rate`
 
 ## Gotchas
 - Results are debounced; a fixed sleep gives flaky proof.
@@ -67,7 +65,7 @@ Lets a weekly reporter find a past note by title or body text and open it.
 | `other` | How users reach it | not checked — last resort, counts as unanchored |
 | `test`, `verify` | What proves it works | an existing file: an automated test, or a verification recipe (e.g. `.claude/skills/verify-<app>/features/<id>.md`) |
 | `event` | What proves it works | the exact analytics event name, as a quoted string in source |
-| `metric` | What proves it works | a metric named in `.acumen/value.md` |
+| `metric` | What proves it works | a metric ID in the `## Metrics` registry of `.acumen/value.md` |
 
 `test` or `verify`, `event`, and `metric` are **mandatory declarations**. Write `none` when it doesn't exist. Absence must be explicit: an undeclared proof is a layout error, a declared `none` is an honest "unproven".
 
@@ -75,7 +73,7 @@ Lets a weekly reporter find a past note by title or body text and open it.
 
 ### Computed status
 
-The checker derives these. Never write them by hand.
+`acumen.py check` derives these. Never write them by hand.
 
 | Status | Means |
 |--------|-------|
@@ -85,25 +83,11 @@ The checker derives these. Never write them by hand.
 | `unproven` | neither |
 | `planned` | `lifecycle: planned`: scoped by `/increment`, not built yet. Persona and metric are checked; code anchors resolve once it ships |
 
-Flags: `drift` (a declared anchor wasn't found), `orphan` (no persona resolves), `unanchored` (no entry point resolves), `unvalued` (no metric in value.md), `unowned`.
+Flags: `drift` (a declared anchor wasn't found), `orphan` (no persona resolves), `unanchored` (no entry point resolves), `unvalued` (metric not in the registry), `unowned`.
 
-## The checker
+## Generated index
 
-Ships with this skill at `scripts/check_features.py` (Python 3 stdlib, no install). Run from the project root:
-
-```bash
-python3 <this skill's directory>/scripts/check_features.py            # check: exit 1 on layout errors, drift, or stale index
-python3 <this skill's directory>/scripts/check_features.py --write    # also regenerate the README index block
-python3 <this skill's directory>/scripts/check_features.py --json     # machine-readable report
-```
-
-Other skills locate it with:
-
-```bash
-CHECK=$(ls .claude/skills/features/scripts/check_features.py .agents/skills/features/scripts/check_features.py ~/.claude/skills/features/scripts/check_features.py ~/.agents/skills/features/scripts/check_features.py 2>/dev/null | head -1)
-```
-
-The README block between `<!-- acumen:feature-index:start -->` and `<!-- acumen:feature-index:end -->` is the checker's output. Edit the feature files, then `--write`. Areas, Gaps and Decay watch below the block are yours.
+The README block between `<!-- acumen:feature-index:start -->` and `<!-- acumen:feature-index:end -->` is generated by `acumen.py check --write`. Edit the feature files, then regenerate. Areas, Gaps and Decay watch below the block are yours.
 
 ## Behavior
 
@@ -120,19 +104,19 @@ Follow `reference/states.md`.
 1. Find the feature in code: its routes, UI labels, commands, tests, analytics calls.
 2. Write or update its file to the contract. Use the literal strings from code, copied exactly, never paraphrased.
 3. Ask the user only for what code can't tell you: owner, lifecycle, which persona.
-4. Run the checker with `--write`. Fix every layout error and every drift you caused. Report the computed status.
+4. Run `acumen.py check --write`. Fix every layout error and every drift you caused. Report the computed status.
 
 ### Without an argument: maintenance pass
 
 The unit of rigor is the feature. End in exactly one outcome and say which:
 
 - **clean**: every feature file checked, nothing to change.
-- **changed**: map corrections made, and the checker passes (or the remaining drift is a product regression, reported).
+- **changed**: map corrections made, and `acumen.py check` passes (or the remaining drift is a product regression, reported).
 - **blocked**: coverage couldn't finish; say exactly what blocked it.
 
 Steps:
 
-1. **Run the checker.** Its report is the baseline. Fix layout errors first.
+1. **Run `acumen.py check`.** Its report is the baseline. Fix layout errors first.
 2. **Source wave.** One read-only subagent per feature file and per state machine file, run concurrently. Each one reads the source behind that feature and returns: what the feature does today, its literal entry points / test files / event names, and any drift against the file, with file citations. Subagents never edit.
 3. **Reconcile.** Apply the corrections. A `planned` feature whose code has now shipped gets its lifecycle flipped, and its declared proofs must then resolve. If the increment promised a test or event that didn't ship, that's a regression, not doc drift. Drift has exactly two resolutions:
    - **doc drift**: the app changed and the map is wrong → fix the map.
@@ -143,10 +127,10 @@ Steps:
 
 ## NEVER
 
-- Write a status, flag, index row, or chart by hand; only the checker produces them
-- Weaken or delete a state machine rule to make the checker pass; a broken rule is the most valuable finding
+- Write a status, flag, index row, or chart by hand; only `acumen.py check` produces them
+- Weaken or delete a state machine rule to make the check pass; a broken rule is the most valuable finding
 - Paraphrase an anchor: `search_performed` is not "search event", `/settings/billing` is not "billing page"
-- Weaken a proof (swap a test for `none`, drop an entry point) to make the checker pass
+- Weaken a proof (swap a test for `none`, drop an entry point) to make the check pass
 - Mark a feature `proven` through one entry point when the file lists others the proof never touches
 - List implementation details as features: "uses Redis caching" is not a feature
 - Invent metrics or events that aren't actually tracked; write `none`

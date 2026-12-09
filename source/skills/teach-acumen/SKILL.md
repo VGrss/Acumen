@@ -101,7 +101,7 @@ Create the `.acumen/` directory with placeholder files:
 
 - **`.acumen/competitors.md`**: Empty with header `# Competitor Map` and note: "Run /scout to build this out."
 - **`.acumen/personas.md`**: Empty with header `# Personas` and note: "Run /persona to build this out."
-- **`.acumen/features/README.md`**: Header `# Feature Map` and note: "Run /features to build this out." (the `/features` checker generates the index). Skip this if a legacy `.acumen/features.md` exists; `/features` migrates it.
+- **`.acumen/features/README.md`**: Header `# Feature Map` and note: "Run /features to build this out." (`acumen.py check --write` generates the index). Skip this if a legacy `.acumen/features.md` exists; `/features` migrates it.
 - **`.acumen/value-chain.md`**: Value chain map based on the user's answers. See format below.
 - **`.acumen/sources.md`**: Structured data sources file based on the user's answers. See format below.
 

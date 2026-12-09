@@ -5,9 +5,9 @@ user-invocable: true
 argument-hint: "[section: colors | typography | components | all]"
 ---
 
-## MANDATORY PREPARATION
+## Preparation
 
-Invoke /product-thinking — it contains product principles and the **Context Gathering Protocol**. Follow the protocol before proceeding — if no product context exists yet, you MUST run /teach-acumen first.
+Invoke /product-thinking and follow its Context Gathering Protocol (`acumen.py context`). No `.acumen.md`: run /teach-acumen first.
 
 ---
 

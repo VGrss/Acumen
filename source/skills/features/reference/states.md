@@ -77,7 +77,7 @@ What a customer's subscription goes through, from free trial to cancellation.
 
 ## The checker
 
-The `/features` checker (`scripts/check_features.py`) checks state machines in the same run as features. `--write` regenerates every chart, and `--json` includes counterexample paths under `state_machines`.
+`acumen.py check` (see /product-thinking) checks state machines in the same run as features. `--write` regenerates every chart, and `--json` includes counterexample paths under `state_machines`.
 
 ## Behavior
 
@@ -86,7 +86,7 @@ The `/features` checker (`scripts/check_features.py`) checks state machines in t
 1. **Find it in code.** Status enums and columns, DB check constraints, state machine libraries (XState, AASM, django-fsm, statesman), reducers, webhook handlers, cron jobs, and every place that writes the status field. Each write site is a transition.
 2. **Write the table from code, literally.** State ids are the exact values; anchors are the exact event or handler names. Then translate labels and triggers into the user's words.
 3. **Ask the user for the rules.** This is the one thing code can't tell you: "What must never happen to a [entity]?" and "What must always stay possible?". Write at least one rule. A machine without rules gets drawn but proves nothing (`no-rules` flag).
-4. **Run the `/features` checker with `--write`.** Show the chart as a `mermaid` block.
+4. **Run `acumen.py check --write`.** Show the chart as a `mermaid` block.
 5. **Hand off**, in this order:
    - **Broken rules**: one line each, with the rule, why it matters, and the counterexample path from the report. If the machine describes code, replay that path against the real code (test or live repro). If it doesn't reproduce, the table is wrong until proven otherwise; fix the table, never the rule.
    - **Dead ends, traps, unreachable states**: each is either a table error (fix it) or a real product gap (report it; suggest `/diagnose` or `/workshop`).

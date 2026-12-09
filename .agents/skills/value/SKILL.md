@@ -5,9 +5,9 @@ user-invocable: true
 argument-hint: "[persona name or metric area]"
 ---
 
-## MANDATORY PREPARATION
+## Preparation
 
-Invoke /product-thinking — it contains product principles and the **Context Gathering Protocol**. Follow the protocol before proceeding — if no product context exists yet, you MUST run /teach-acumen first.
+Invoke /product-thinking and follow its Context Gathering Protocol (`acumen.py context`). No `.acumen.md`: run /teach-acumen first.
 
 ---
 
@@ -23,7 +23,7 @@ Mindset: Value is not what you built — it's the outcome the user got. A featur
 
 1. Read `.acumen.md` for product context — north star metric, strategy, business model, success definitions
 2. Read `.acumen/personas.md` for behavioral personas — job to be done, success criteria, feedback signals
-3. Read `.acumen/features/`: what exists, who it serves, and each feature's declared `event:` and `metric:`. Leading usage metrics should be built from those literal event names, and every metric you name here should use the same string the feature files' `metric:` lines use (the `/features` checker matches them literally)
+3. Read `.acumen/features/`: what exists, who it serves, and each feature's declared `event:` and `metric:`. Leading usage metrics should be built from those literal event names, and every metric you name here should use the same string the feature files' `metric:` lines use (`acumen.py check` matches them exactly)
 4. Read `.acumen/value-chain.md` for end-to-end workflow — where the product sits, what it owns
 5. Check `.acumen/sources.md` for data sources — pull real metrics if available
 6. If data sources are configured, pull actual numbers. If not, ask the user to share what they have.
@@ -47,27 +47,35 @@ _Last updated: [date]_
 
 ## North Star
 
-- **Metric**: [Product-wide north star metric]
+- **Metric**: `weekly-reports-shipped`
 - **Current**: [Value if known, or "unmeasured"]
 - **Target**: [Target if set, or "undefined"]
 - **Trend**: [Up / Down / Flat / Unknown]
+
+## Metrics
+
+The registry: every metric named anywhere (here, in feature files, in increments) is an ID from this table.
+
+| ID | Metric | Source | Event |
+|----|--------|--------|-------|
+| `weekly-reports-shipped` | [what it counts, in plain words] | [tool from sources.md, or none] | `report_shipped` |
 
 ## Value by Persona
 
 ### [Persona Name]
 
 - **Value delivered**: [Outcome in the persona's terms — what improves for them]
-- **North star proxy**: [The metric that captures this persona's value — may be product-wide north star or persona-specific]
+- **North star proxy**: `metric-id` (the product north star or a persona-specific one)
   - Current: [value or "unmeasured"]
   - Target: [value or "undefined"]
   - Trend: [Up / Down / Flat / Unknown]
 - **Leading usage metrics**:
   | Metric | What it signals | Current | Target | Status |
   |--------|----------------|---------|--------|--------|
-  | [Activation: first meaningful action] | [Persona understands the value] | | | Healthy / Warning / Critical / Unmeasured |
-  | [Engagement: core action frequency] | [Persona is getting recurring value] | | | |
-  | [Depth: advanced feature adoption] | [Persona is getting full value] | | | |
-  | [Retention: return rate at expected cadence] | [Value sustains over time] | | | |
+  | `activation-metric-id` | [Persona understands the value] | | | Healthy / Warning / Critical / Unmeasured |
+  | `engagement-metric-id` | [Persona is getting recurring value] | | | |
+  | `depth-metric-id` | [Persona is getting full value] | | | |
+  | `retention-metric-id` | [Value sustains over time] | | | |
 - **Value evidence**: [What data confirms value is being delivered — or what's missing]
 - **Value gap**: [Where the promise exceeds reality for this persona]
 
@@ -79,10 +87,15 @@ _Last updated: [date]_
 |---------|--------------|---------------|----------------|---------------|------------|
 | [name] | [yes/no] | [yes/no] | [yes/no] | [yes/no/unknown] | Proven / Likely / Assumed / Unknown |
 
-**Proven** — metric exists, data is available, trend is healthy. You can demonstrate value.
-**Likely** — metric exists and looks reasonable, but data is incomplete or trend is unclear.
-**Assumed** — you believe value is delivered but have no metric or data to confirm.
-**Unknown** — you can't articulate the value or there's no way to measure it.
+Fill the four columns with `yes` / `no` / `unknown`. **Confidence is computed from them**, and `acumen.py check` fails on a mismatch:
+
+| Value Claimed | Metric Exists | Data Available | Trend Healthy | Confidence |
+|---|---|---|---|---|
+| not yes | any | any | any | Unknown |
+| yes | not yes | any | any | Assumed |
+| yes | yes | no | any | Assumed |
+| yes | yes | yes | yes | Proven |
+| yes | yes | otherwise | | Likely |
 
 ## Gaps & Recommendations
 
@@ -103,6 +116,8 @@ _Last updated: [date]_
 
 ## Maintenance
 
+Run `acumen.py check` after every write. It resolves metric IDs, sources (against `sources.md`), events (against code), personas, and recomputes confidence. Fix every error before you finish. Existing `value.md` without a `## Metrics` registry: build the registry first, then switch every metric reference to its ID.
+
 When refreshing the value map:
 - Update metric values from data sources — stale numbers are worse than no numbers
 - Check if new features have shifted value delivery for any persona
@@ -110,7 +125,8 @@ When refreshing the value map:
 - Cross-reference with `/diagnose` output if a recent report exists in `.acumen/reports/`
 
 **NEVER**:
-- Claim value is delivered without metric evidence — if you can't measure it, classify it as Assumed
+- Type a Confidence the columns don't compute
+- Name a metric outside the registry; add it to `## Metrics` first
 - Invent metric values — if data isn't available, say "unmeasured"
 - Confuse features with value — "has SSO" is a feature, "security team approves tool in 1 day instead of 3 weeks" is value
 - List vanity metrics as value proof — page views and signups don't prove value delivery

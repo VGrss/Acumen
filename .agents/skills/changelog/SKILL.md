@@ -5,9 +5,9 @@ user-invocable: true
 argument-hint: "[time range]"
 ---
 
-## MANDATORY PREPARATION
+## Preparation
 
-Invoke /product-thinking — it contains the Context Gathering Protocol and the AI Slop Test. Follow the protocol before proceeding.
+Invoke /product-thinking and follow its Context Gathering Protocol (`acumen.py context`). No `.acumen.md`: run /teach-acumen first.
 
 ---
 

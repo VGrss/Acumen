@@ -5,9 +5,9 @@ user-invocable: true
 argument-hint: "[persona name or user segment]"
 ---
 
-## MANDATORY PREPARATION
+## Preparation
 
-Invoke /product-thinking — it contains product principles and the **Context Gathering Protocol**. Follow the protocol before proceeding — if no product context exists yet, you MUST run /teach-acumen first.
+Invoke /product-thinking and follow its Context Gathering Protocol (`acumen.py context`). No `.acumen.md`: run /teach-acumen first.
 
 ---
 
@@ -61,6 +61,8 @@ _Last updated: [date]_
 ```
 
 ## Maintenance
+
+Run `acumen.py check` after every write. It enforces the 8 fields, the 5-persona limit, and the Prioritization section, and it catches any feature, value, or value-chain entry that names a persona you renamed or removed. A renamed persona means updating its references in the same pass.
 
 When refreshing personas:
 - Flag personas that are pure assumption with no supporting feedback or data

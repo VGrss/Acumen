@@ -9,7 +9,7 @@ argument-hint: "[timeframe, initiative, or backlog]"
 
 ## Preparation
 
-Before anything else, invoke `/product-thinking` to load strategic context, user segments, and product landscape. A roadmap disconnected from strategy is a feature list with dates.
+Invoke /product-thinking and follow its Context Gathering Protocol (`acumen.py context`). A roadmap disconnected from strategy is a feature list with dates.
 
 ## Context Pull
 

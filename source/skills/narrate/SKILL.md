@@ -9,7 +9,7 @@ argument-hint: "[audience] [topic]"
 
 ## Preparation
 
-Before anything else, invoke `/product-thinking` to load strategic context, user segments, and current product landscape. Communication without context is just words arranged nicely.
+Invoke /product-thinking and follow its Context Gathering Protocol (`acumen.py context`). Communication without context is just words arranged nicely.
 
 ## Mindset
 

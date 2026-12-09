@@ -66,28 +66,7 @@ Rules:
 
 ## Step 4: Snapshot product-context health
 
-Before suggesting next actions, take a quick read-only inventory of `.acumen/` so the user knows whether the context they're working from is fresh, stale, or missing. Don't open files to summarize their contents — this is a dashboard, not a recap.
-
-For each known file, capture:
-- Whether it exists (skip empty files)
-- Last modified date — prefer `git log -1 --format=%cI -- <path>` if tracked, otherwise filesystem mtime
-- The `_Last updated:_` line inside the file when present — if it disagrees with mtime by more than a week, flag as **header drift**
-
-Files to check:
-- `.acumen.md` (root product context)
-- `.acumen/personas.md`, `features/`, `competitors.md`, `value.md`, `value-chain.md`, `sources.md`
-
-For `features/`, don't count headings: run the `/features` checker (`check_features.py`; see `/features` for how to locate it) and use its summary line (`N features · N proven · …`). If it exits 1, add a **feature drift** flag naming the drifting features. Pulled code that drifts the map is exactly what this step should catch. If only legacy `features.md` exists, flag it and suggest `/features` to migrate. The same run checks state machines in `features/states/`: a broken rule after the pull is a **broken rule** flag naming the machine and rule.
-- `.acumen/reports/` (count entries, note most recent)
-- `DESIGN.md` (root, checked in)
-
-Classify each:
-- **Fresh** — updated in the last 30 days
-- **Aging** — 30–90 days
-- **Stale** — older than 90 days
-- **Missing** — file not present
-
-Counts (`N personas`, `N features`, `N competitors`) come from a best-effort count of `##` headings or table rows in those files.
+Run `acumen.py context` (see /product-thinking). Its output is the Context health block: paste it as-is. Don't open files to summarize them, and don't recompute dates or counts. If health is FAIL, add one **Flags** line naming what failed: drift the pull introduced, a broken state machine rule, or a stale index.
 
 ## Step 5: Suggest next actions
 
@@ -130,22 +109,11 @@ From context health:
 
 ## Context health
 
-  .acumen.md ............. <fresh|aging|stale|missing>   <relative date>
-  personas.md ............ <state>   <relative date>   <N personas>
-  features/ .............. <state>   <relative date>   <N features · N proven · N unproven>
-  features/states/ ....... <N machines · N rules broken>   (omit if none)
-  competitors.md ......... <state>   <relative date>   <N competitors>
-  value.md ............... <state>   <relative date>
-  value-chain.md ......... <state>   <relative date>
-  sources.md ............. <state>   <relative date>
-  DESIGN.md (root) ....... <state>   <relative date>
-  reports/ ............... <N> entries, most recent <date> (<skill>)
-
-Sources wired: <names>   (or: none configured)
-Flags: <only include if real — header drift, missing critical file, all stale, etc.>
+<acumen.py context output, verbatim>
+Flags: <only if health is FAIL>
 
 ## Suggested next steps
 - ...
 ```
 
-If `.acumen/` doesn't exist at all, collapse the Context health block to a single line: "No Acumen context yet — run `/teach-acumen` to set up." Use relative dates ("3 days ago"), not ISO. Align the dots so columns are scannable. Keep the whole summary concise — aim for something a PM can scan in 30 seconds.
+If `acumen.py context` exits 2 (no context), the Context health block is one line: "No Acumen context yet — run `/teach-acumen` to set up." Keep the whole summary scannable in 30 seconds.

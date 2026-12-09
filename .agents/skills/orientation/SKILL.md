@@ -5,9 +5,9 @@ user-invocable: true
 argument-hint: "[area or question]"
 ---
 
-## MANDATORY PREPARATION
+## Preparation
 
-Invoke /product-thinking — it contains the Context Gathering Protocol and the AI Slop Test. Follow the protocol before proceeding.
+Invoke /product-thinking and follow its Context Gathering Protocol (`acumen.py context`). No `.acumen.md`: run /teach-acumen first.
 
 ---
 
@@ -71,20 +71,18 @@ Take the positioning statement from `.acumen.md`. Test it:
 
 ### 5. Context Coherence
 
-Context files are written by separate skills at different times, so they drift. Before trusting the audit above, cross-check that the files agree with each other. This is a fact-check, not a rewrite — surface disagreements, do not edit any file.
+Context files are written by different skills at different times, so they drift. This is a fact-check, not a rewrite: surface disagreements, don't edit files.
 
-**Start with the script.** Run the `/features` checker (`check_features.py`; see `/features` for how to locate it) with `--json`. Its `orphan` (persona doesn't resolve), `unvalued` (metric not in value.md) and `drift` flags are the deterministic part of the persona, feature and value checks below. Report them as-is. Don't re-derive them by reading, and don't override them. Spend judgment only on what the script can't see.
+**Mechanical half: run `acumen.py check --json`** and report its findings as-is: phantom personas (references `personas.md` doesn't define, in features, value, and the value chain), unknown metric IDs and sources, miscomputed confidence, orphan and unvalued features, broken state machine rules. Don't re-derive them by reading.
 
-Run these checks; skip any whose inputs are missing:
+**Judgment half: what the script can't see:**
 
-- **Persona references** — every persona named in `personas.md` should be referenced in `features/`, `value.md`, and `value-chain.md`. Flag **orphan personas** (defined but never referenced), **phantom personas** (referenced but not defined), and **name drift** (same persona under slightly different names across files).
-- **Feature references** — personaless features = the checker's `orphan` flag. Add **featureless personas** (personas no feature file serves).
-- **Metric references** — every metric named in `value.md` ("how we know it's delivered") should have a source in `sources.md` that could produce it. Flag **unsourced metrics** and **metric drift** (same concept, different names).
-- **Value vs. features** — features listed in `value.md` as delivering value should have a feature file. Flag **value claims without features**; **unvalued shipped features** = the checker's `unvalued` flag on non-planned features.
-- **Strategy vs. features** — areas called out in `.acumen.md` strategy should have corresponding features; major feature areas should be reflected in strategy. Flag **strategy gaps** and **silent feature areas**.
-- **Competitor positioning** — flag obvious disagreements between `.acumen.md` positioning and "we beat them on X" claims in `competitors.md`.
+- **Orphan personas**: defined, but no feature or value entry serves them.
+- **Value claims without features**: value promised by no feature file.
+- **Strategy vs. features**: strategy areas in `.acumen.md` with no features, and big feature areas strategy never mentions.
+- **Competitor positioning**: "we beat them on X" in `competitors.md` contradicting `.acumen.md`.
 
-Order findings by severity: **contradictions** first (real disagreement), then **phantoms** (broken refs), then **orphans**, then **name drift**, then **coverage gaps**. Cap each kind at 10 — if more, append "(+N more, run individual context skills to address)". Empty sections are fine and expected on a healthy project — do not manufacture findings to fill space.
+Order: **script errors** first, then **contradictions**, then **orphans**, then **coverage gaps**. Cap each kind at 10 ("+N more"). An empty section is a healthy result, so don't manufacture findings.
 
 ## Output Format
 

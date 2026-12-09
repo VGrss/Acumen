@@ -19,3 +19,7 @@ Thumbs.db
 
 # Remotion build artifacts
 remotion/node_modules/
+
+# Test fixture context is part of the test suite
+!tests/fixture/.acumen.md
+!tests/fixture/.acumen/

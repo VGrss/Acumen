@@ -113,6 +113,7 @@ Can we prove it works once it ships? Check the artifact's Proof section against 
 - **Value metric not in `.acumen/value.md`** → **P2**. Either the metric is new (add it via `/value`) or it's named differently (pick one name).
 - **Entry points in Orientation/Product Parts missing from Proof's entry points** → **P2**. A proof that covers one path while the spec ships two is incomplete.
 - If a `planned` feature file already exists for it, run the `/features` checker; any layout error is a **P2**.
+- **Lifecycle changes.** If the artifact adds or changes states of an entity mapped in `.acumen/features/states/`, run the `/features` checker. A broken rule is a **P0**. A new dead end or trap is a **P1**. A changed lifecycle with no updated machine file is a **P2**.
 
 ### Step 6: Priority Issues
 

@@ -1,8 +1,8 @@
 ---
 name: features
-description: Build and maintain the feature map — what features exist, how users reach them, and what proves they work — one file per feature, checked by a script. Use after shipping, when planning, or to understand the current product surface.
+description: Build and maintain the feature map — what features exist, how users reach them, what proves they work — and the state machines behind them (subscriptions, orders, onboarding) with rules that must always hold. One file each, checked by a script. Use after shipping, when planning, before changing a lifecycle, or to answer "can X ever happen to Y?".
 user-invocable: true
-argument-hint: "[feature name or area]"
+argument-hint: "[feature, area, or '<entity> states']"
 ---
 
 ## MANDATORY PREPARATION
@@ -20,7 +20,11 @@ Mindset: Know what you've built before deciding what to build next. A feature ma
   README.md          # index (generated block) + Areas, Gaps, Decay watch
   search-notes.md    # one file per user-facing feature; file name = feature ID
   billing.md
+  states/
+    subscription.md  # one file per lifecycle (state machine)
 ```
+
+**State machines** (`states/`) map how an entity moves between features: its states, an exact transitions table, and `never:` / `reach:` rules. The same checker verifies them (reachability, dead ends, traps, rules with the shortest counterexample path) and generates each Mermaid chart. **When the request involves a lifecycle, a status field, or a "can X ever happen?" question, read `reference/states.md`** and follow it.
 
 ### Feature file contract
 
@@ -107,6 +111,10 @@ The README block between `<!-- acumen:feature-index:start -->` and `<!-- acumen:
 
 If `.acumen/features.md` exists and `.acumen/features/` doesn't: create one file per table row, carry persona/owner/status over, set every proof to `none` unless you find it in the code (then resolve it properly), move Areas/Gaps/Decay Watch into the README, run `--write` until layout errors are zero, then delete `features.md` and tell the user. Drift is fine at this point: report it, don't hide it.
 
+### With `<entity> states`: map one state machine
+
+Follow `reference/states.md`.
+
 ### With an argument: add or update one feature
 
 1. Find the feature in code: its routes, UI labels, commands, tests, analytics calls.
@@ -125,17 +133,18 @@ The unit of rigor is the feature. End in exactly one outcome and say which:
 Steps:
 
 1. **Run the checker.** Its report is the baseline. Fix layout errors first.
-2. **Source wave.** One read-only subagent per feature file, run concurrently. Each one reads the source behind that feature and returns: what the feature does today, its literal entry points / test files / event names, and any drift against the file, with file citations. Subagents never edit.
+2. **Source wave.** One read-only subagent per feature file and per state machine file, run concurrently. Each one reads the source behind that feature and returns: what the feature does today, its literal entry points / test files / event names, and any drift against the file, with file citations. Subagents never edit.
 3. **Reconcile.** Apply the corrections. A `planned` feature whose code has now shipped gets its lifecycle flipped, and its declared proofs must then resolve. If the increment promised a test or event that didn't ship, that's a regression, not doc drift. Drift has exactly two resolutions:
    - **doc drift**: the app changed and the map is wrong → fix the map.
    - **product regression**: the map is right and the app is broken (event removed, test deleted, route gone by mistake) → report it to the user; never weaken the map to make the check pass.
-4. **Coverage sweep.** Look for user-facing surfaces missing from the map: routes, pages, commands, nav entries, feature flags. Cite a concrete source path before calling one missing, then add a file.
+4. **Coverage sweep.** Look for user-facing surfaces missing from the map: routes, pages, commands, nav entries, feature flags. Also look for status-like fields (enums, `status` columns, state machine libraries) with no file in `states/`. Cite a concrete source path before calling one missing, then add a file.
 5. **Re-run with `--write`** and confirm exit 0 (or that remaining drift is reported regressions).
 6. **Update README prose:** Areas (purpose + features per area), Gaps (from personas and strategy), Decay watch (driven by the flags: `unowned`, `unproven`, `orphan` features each need a conscious invest / maintain / kill call).
 
 ## NEVER
 
-- Write a status, flag, or index row by hand; only the checker produces them
+- Write a status, flag, index row, or chart by hand; only the checker produces them
+- Weaken or delete a state machine rule to make the checker pass; a broken rule is the most valuable finding
 - Paraphrase an anchor: `search_performed` is not "search event", `/settings/billing` is not "billing page"
 - Weaken a proof (swap a test for `none`, drop an entry point) to make the checker pass
 - Mark a feature `proven` through one entry point when the file lists others the proof never touches

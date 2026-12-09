@@ -77,7 +77,7 @@ Files to check:
 - `.acumen.md` (root product context)
 - `.acumen/personas.md`, `features/`, `competitors.md`, `value.md`, `value-chain.md`, `sources.md`
 
-For `features/`, don't count headings: run the `/features` checker (`check_features.py`; see `/features` for how to locate it) and use its summary line (`N features · N proven · …`). If it exits 1, add a **feature drift** flag naming the drifting features. Pulled code that drifts the map is exactly what this step should catch. If only legacy `features.md` exists, flag it and suggest `/features` to migrate.
+For `features/`, don't count headings: run the `/features` checker (`check_features.py`; see `/features` for how to locate it) and use its summary line (`N features · N proven · …`). If it exits 1, add a **feature drift** flag naming the drifting features. Pulled code that drifts the map is exactly what this step should catch. If only legacy `features.md` exists, flag it and suggest `/features` to migrate. The same run checks state machines in `features/states/`: a broken rule after the pull is a **broken rule** flag naming the machine and rule.
 - `.acumen/reports/` (count entries, note most recent)
 - `DESIGN.md` (root, checked in)
 
@@ -133,6 +133,7 @@ From context health:
   .acumen.md ............. <fresh|aging|stale|missing>   <relative date>
   personas.md ............ <state>   <relative date>   <N personas>
   features/ .............. <state>   <relative date>   <N features · N proven · N unproven>
+  features/states/ ....... <N machines · N rules broken>   (omit if none)
   competitors.md ......... <state>   <relative date>   <N competitors>
   value.md ............... <state>   <relative date>
   value-chain.md ......... <state>   <relative date>

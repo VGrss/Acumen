@@ -87,6 +87,8 @@ At each "why," mark whether the evidence is **measured**, **observed**, or **ass
 
 Cross-reference against `.acumen/features/`. Each feature's `event:` is the literal to query in analytics (via `.acumen/sources.md`), so adoption numbers come from the declared event, not a guessed one. An `unproven` or `instrumented`-only feature can't be judged underperforming; say it's unmeasured instead.
 
+If `.acumen/features/states/` exists, run the `/features` checker with `--json`. Its traps, dead ends, and waiting states are where users get stuck. Size each with real data where an anchor or state id is queryable (how many entities sit in that state, and for how long). A stuck state with real volume is a problem; a waiting state that converts well is fine.
+
 - **Underperforming** — built but not adopted. Discovery, value, or audience mismatch?
 - **Decaying** — once healthy, now declining. What changed?
 - **Missing** — gaps in the persona's workflow that force workarounds.

@@ -54,9 +54,10 @@ Before writing, load the intelligence you already have:
 2. **Personas.** Read `.acumen/personas.md`. Identify the 1-2 personas this increment serves. If none match, flag the gap.
 3. **Competitors.** Read `.acumen/competitors.md`. What is the competitive landscape for this capability? Where are we behind, ahead, or deliberately different?
 4. **Feature map.** Read `.acumen/features/README.md`, then the files of the features this increment touches or extends: their entry points, proofs, and gotchas.
-5. **Value chain.** Read `.acumen/value-chain.md`. Where does this increment sit in the persona's workflow? Does it strengthen an existing step, fill a gap, or extend the chain into new territory?
-6. **Design contract.** If this increment touches UI, read `./DESIGN.md` (root). Reference its tokens by name in Wireframes and Product Parts (`{colors.primary}`, `button-primary`, `body-md`) instead of inventing values. If `DESIGN.md` does not exist and the increment is UI-heavy, suggest the user run `/brand` first.
-7. **User signal.** Check configured feedback sources for evidence that this problem exists and matters. How many users mentioned it? What exact words did they use? What workarounds do they have? If there is no signal, flag it.
+5. **State machines.** If the increment touches an entity with a file in `.acumen/features/states/`, read it. A scope that adds or changes states or transitions shows them in Product Parts as a before/after transition table, with any new rule (`never:` / `reach:`) the change must respect.
+6. **Value chain.** Read `.acumen/value-chain.md`. Where does this increment sit in the persona's workflow? Does it strengthen an existing step, fill a gap, or extend the chain into new territory?
+7. **Design contract.** If this increment touches UI, read `./DESIGN.md` (root). Reference its tokens by name in Wireframes and Product Parts (`{colors.primary}`, `button-primary`, `body-md`) instead of inventing values. If `DESIGN.md` does not exist and the increment is UI-heavy, suggest the user run `/brand` first.
+8. **User signal.** Check configured feedback sources for evidence that this problem exists and matters. How many users mentioned it? What exact words did they use? What workarounds do they have? If there is no signal, flag it.
 
 If any context file is missing, note it and proceed with what you have. Do not fabricate context.
 
@@ -264,4 +265,5 @@ Only the scenarios that force a decision — specific ones tied to this feature'
 3. **Standalone test.** If the next increment never ships, does this one still deliver value? If not, rescope.
 4. **Tweet test.** Re-read the Customer Tweet. Does it still hold?
 5. **Write the feature file.** Create `.acumen/features/<feature-id>.md` with `lifecycle: planned`, following the contract in `/features`, with Serves, How users reach it and What proves it works filled from this increment's Target Audience and Proof sections. For a modified feature, update its existing file and leave its lifecycle alone. Then run the `/features` checker with `--write` and fix every layout error. Once the code ships, `/features` flips it to `shipping` and its proofs must resolve.
-6. **Run `/critique-product`** on this increment to score it before sharing with the team.
+6. **Update the state machine.** If Product Parts changed a lifecycle, update its `.acumen/features/states/` file and run the `/features` checker with `--write`. A rule the new scope breaks is a P0 to resolve before sharing, not after.
+7. **Run `/critique-product`** on this increment to score it before sharing with the team.

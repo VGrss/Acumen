@@ -23,7 +23,7 @@ Mindset: Value is not what you built — it's the outcome the user got. A featur
 
 1. Read `.acumen.md` for product context — north star metric, strategy, business model, success definitions
 2. Read `.acumen/personas.md` for behavioral personas — job to be done, success criteria, feedback signals
-3. Read `.acumen/features.md` for feature inventory — what exists, who it serves, what's measured
+3. Read `.acumen/features/`: what exists, who it serves, and each feature's declared `event:` and `metric:`. Leading usage metrics should be built from those literal event names, and every metric you name here should use the same string the feature files' `metric:` lines use (the `/features` checker matches them literally)
 4. Read `.acumen/value-chain.md` for end-to-end workflow — where the product sits, what it owns
 5. Check `.acumen/sources.md` for data sources — pull real metrics if available
 6. If data sources are configured, pull actual numbers. If not, ask the user to share what they have.

@@ -34,7 +34,7 @@ Use `git log` to gather all commits and merged PRs in the specified time range. 
 
 ### Ground in Feature Context
 
-Read `.acumen/features.md` to understand the business context behind each change:
+Read `.acumen/features/README.md` and the files of features the changes touch. Match a change to a feature by its anchors: a changed file under a feature's route, test, or event name belongs to that feature. Use it to frame:
 
 - Which feature area does this change belong to?
 - Is this a new capability, an enhancement, or a fix?

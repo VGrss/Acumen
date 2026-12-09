@@ -23,7 +23,7 @@ In the AI era, a new class of threats has emerged: agents that can automate work
 
 1. **Product context.** Read `.acumen.md` — strategy, stage, positioning.
 2. **Competitors.** Read `.acumen/competitors.md` — what competitors have, their moats, recent moves.
-3. **Features.** Read `.acumen/features.md` — current capabilities and their maturity.
+3. **Features.** Read `.acumen/features/README.md`: current capabilities, their lifecycle and proof status.
 4. **Personas.** Read `.acumen/personas.md` — who depends on us and why they'd stay or leave.
 5. **Value chain.** Read `.acumen/value-chain.md` — where the product sits in each persona's workflow. Use this directly for Section 4 (Value Chain Analysis) and Section 5 (Switching Cost Anatomy).
 

@@ -26,7 +26,7 @@ Your job is to slow down the jump from symptom to solution — and to surface wh
 Before diagnosing anything, load the full picture:
 
 1. **Product context.** Read `.acumen.md` — strategy, positioning, north star, what success looks like.
-2. **Feature inventory.** Read `.acumen/features.md` — what we've built, feature health, known gaps and decay.
+2. **Feature map.** Run the `/features` checker (`check_features.py`; see `/features` for how to locate it) with `--json`, then read `.acumen/features/README.md`: what we've built, how each feature is proven, known gaps and decay.
 3. **Personas.** Read `.acumen/personas.md` — who we serve, their jobs, their pain points, their workarounds.
 4. **Value chain.** Read `.acumen/value-chain.md` — the end-to-end workflow per persona. Use it to locate where a symptom occurs or where an opportunity sits, and whether it's a step we own, assist, or don't touch. If the value chain already lists opportunities against extension points, start there.
 5. **Competitors.** Read `.acumen/competitors.md` — competitive context, and where the white space is.
@@ -85,7 +85,7 @@ At each "why," mark whether the evidence is **measured**, **observed**, or **ass
 
 ### 4. Feature Health Check
 
-Cross-reference against `.acumen/features.md`:
+Cross-reference against `.acumen/features/`. Each feature's `event:` is the literal to query in analytics (via `.acumen/sources.md`), so adoption numbers come from the declared event, not a guessed one. An `unproven` or `instrumented`-only feature can't be judged underperforming; say it's unmeasured instead.
 
 - **Underperforming** — built but not adopted. Discovery, value, or audience mismatch?
 - **Decaying** — once healthy, now declining. What changed?

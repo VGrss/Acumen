@@ -22,7 +22,7 @@ Orientation is the audit that catches drift. You are not here to validate. You a
 Load everything. This is a read-heavy skill:
 
 1. **Product context.** Read `.acumen.md` — positioning, thesis, stage, target users, strategy.
-2. **Feature inventory.** Read `.acumen/features.md` — every capability the product has today.
+2. **Feature map.** Read `.acumen/features/README.md` and the feature files: every capability the product has today.
 3. **Personas.** Read `.acumen/personas.md` — who we say we serve, and their behaviors.
 4. **Value chain.** Read `.acumen/value-chain.md` — the end-to-end workflow per persona. Use this to check whether features align with the steps where we claim to bring value.
 5. **Competitors.** Read `.acumen/competitors.md` — how the market frames us vs. alternatives.
@@ -73,12 +73,14 @@ Take the positioning statement from `.acumen.md`. Test it:
 
 Context files are written by separate skills at different times, so they drift. Before trusting the audit above, cross-check that the files agree with each other. This is a fact-check, not a rewrite — surface disagreements, do not edit any file.
 
+**Start with the script.** Run the `/features` checker (`check_features.py`; see `/features` for how to locate it) with `--json`. Its `orphan` (persona doesn't resolve), `unvalued` (metric not in value.md) and `drift` flags are the deterministic part of the persona, feature and value checks below. Report them as-is. Don't re-derive them by reading, and don't override them. Spend judgment only on what the script can't see.
+
 Run these checks; skip any whose inputs are missing:
 
-- **Persona references** — every persona named in `personas.md` should be referenced in `features.md`, `value.md`, and `value-chain.md`. Flag **orphan personas** (defined but never referenced), **phantom personas** (referenced but not defined), and **name drift** (same persona under slightly different names across files).
-- **Feature references** — every feature in `features.md` should serve a persona that exists in `personas.md`. Flag **personaless features** and **featureless personas**.
+- **Persona references** — every persona named in `personas.md` should be referenced in `features/`, `value.md`, and `value-chain.md`. Flag **orphan personas** (defined but never referenced), **phantom personas** (referenced but not defined), and **name drift** (same persona under slightly different names across files).
+- **Feature references** — personaless features = the checker's `orphan` flag. Add **featureless personas** (personas no feature file serves).
 - **Metric references** — every metric named in `value.md` ("how we know it's delivered") should have a source in `sources.md` that could produce it. Flag **unsourced metrics** and **metric drift** (same concept, different names).
-- **Value vs. features** — features listed in `value.md` as delivering value should actually appear in `features.md`. Flag **value claims without features** and **unvalued shipped features**.
+- **Value vs. features** — features listed in `value.md` as delivering value should have a feature file. Flag **value claims without features**; **unvalued shipped features** = the checker's `unvalued` flag on non-planned features.
 - **Strategy vs. features** — areas called out in `.acumen.md` strategy should have corresponding features; major feature areas should be reflected in strategy. Flag **strategy gaps** and **silent feature areas**.
 - **Competitor positioning** — flag obvious disagreements between `.acumen.md` positioning and "we beat them on X" claims in `competitors.md`.
 

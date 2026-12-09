@@ -61,7 +61,7 @@ Rules:
 - Lead with what matters to product people, not engineers
 - Skip commit-level detail — group by theme
 - Name the PRs/authors where relevant so the PM knows who to talk to
-- If `.acumen/features.md` exists, reference which feature areas were touched
+- If `.acumen/features/` exists, reference which features were touched (match changed files against each feature's routes, tests, and events)
 - Flag anything that might affect product context files (new features that need `/features` update, changes that affect personas, etc.)
 
 ## Step 4: Snapshot product-context health
@@ -75,7 +75,9 @@ For each known file, capture:
 
 Files to check:
 - `.acumen.md` (root product context)
-- `.acumen/personas.md`, `features.md`, `competitors.md`, `value.md`, `value-chain.md`, `sources.md`
+- `.acumen/personas.md`, `features/`, `competitors.md`, `value.md`, `value-chain.md`, `sources.md`
+
+For `features/`, don't count headings: run the `/features` checker (`check_features.py`; see `/features` for how to locate it) and use its summary line (`N features · N proven · …`). If it exits 1, add a **feature drift** flag naming the drifting features. Pulled code that drifts the map is exactly what this step should catch. If only legacy `features.md` exists, flag it and suggest `/features` to migrate.
 - `.acumen/reports/` (count entries, note most recent)
 - `DESIGN.md` (root, checked in)
 
@@ -92,7 +94,7 @@ Counts (`N personas`, `N features`, `N competitors`) come from a best-effort cou
 Combine code changes and context health. Suggest at most 3, only when there's a real signal:
 
 From code changes:
-- New feature shipped → `/features` to update the inventory
+- New feature shipped, or checker reports drift → `/features` to update the map
 - Metrics-related changes → `/diagnose` to check KPI health and surface problems/opportunities
 - Major release → `/changelog` to write release notes
 - Competitive-relevant change → `/scout` to update positioning
@@ -130,7 +132,7 @@ From context health:
 
   .acumen.md ............. <fresh|aging|stale|missing>   <relative date>
   personas.md ............ <state>   <relative date>   <N personas>
-  features.md ............ <state>   <relative date>   <N features>
+  features/ .............. <state>   <relative date>   <N features · N proven · N unproven>
   competitors.md ......... <state>   <relative date>   <N competitors>
   value.md ............... <state>   <relative date>
   value-chain.md ......... <state>   <relative date>

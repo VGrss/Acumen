@@ -38,7 +38,7 @@ Load context as **fuel for divergence**, not to discover the problem (that was `
 
 1. **Product context.** Read `.acumen.md` — thesis, positioning, stage, constraints. Options that dilute the thesis still belong on the board; flag them, don't hide them.
 2. **Personas.** Read `.acumen/personas.md` — whose problem this is, their workarounds, their daily workflow.
-3. **Features.** Read `.acumen/features.md` — what exists today that an option could repurpose, extend, or replace.
+3. **Features.** Read `.acumen/features/README.md` and the relevant feature files: what exists today that an option could repurpose, extend, or replace.
 4. **Value chain.** Read `.acumen/value-chain.md` — where in the workflow the problem sits and which adjacent steps an option could reach into.
 5. **Competitors.** Read `.acumen/competitors.md` — how others solve this shape of problem, and where the white space is.
 

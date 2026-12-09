@@ -42,7 +42,7 @@ Determine the increment size based on scope, not effort. Ask the PM if unclear, 
 
 - **Big** — New capability or major expansion. Touches multiple product surfaces. Use the complete template below.
 - **Medium** — Meaningful enhancement to an existing capability. Skip Competitive Insights and Wireframes. Compress Product Parts to 2-3 max.
-- **Small** — Focused improvement, fix, or refinement. Use only: The Bet, Opportunity, Target Audience, Success Metrics, one Product Part, and Open Questions.
+- **Small** — Focused improvement, fix, or refinement. Use only: The Bet, Opportunity, Target Audience, Success Metrics, Proof, one Product Part, and Open Questions.
 
 State the size at the top. If the PM requests a size that does not match the scope, push back.
 
@@ -53,7 +53,7 @@ Before writing, load the intelligence you already have:
 1. **Product context.** Read `.acumen.md` for strategy, positioning, stage, and constraints.
 2. **Personas.** Read `.acumen/personas.md`. Identify the 1-2 personas this increment serves. If none match, flag the gap.
 3. **Competitors.** Read `.acumen/competitors.md`. What is the competitive landscape for this capability? Where are we behind, ahead, or deliberately different?
-4. **Feature inventory.** Read `.acumen/features.md`. What exists today that this increment touches or extends?
+4. **Feature map.** Read `.acumen/features/README.md`, then the files of the features this increment touches or extends: their entry points, proofs, and gotchas.
 5. **Value chain.** Read `.acumen/value-chain.md`. Where does this increment sit in the persona's workflow? Does it strengthen an existing step, fill a gap, or extend the chain into new territory?
 6. **Design contract.** If this increment touches UI, read `./DESIGN.md` (root). Reference its tokens by name in Wireframes and Product Parts (`{colors.primary}`, `button-primary`, `body-md`) instead of inventing values. If `DESIGN.md` does not exist and the increment is UI-heavy, suggest the user run `/brand` first.
 7. **User signal.** Check configured feedback sources for evidence that this problem exists and matters. How many users mentioned it? What exact words did they use? What workarounds do they have? If there is no signal, flag it.
@@ -118,6 +118,19 @@ Exactly one success metric — the single number that goes up if we're right. Re
 | [the one metric] | Success | [current] | [target] | [how it drives $$$] |
 | [guardrail] | Counter | [current] | [do not exceed] | [what breaks if this moves] |
 
+## Proof
+
+How we'll know it works, declared before building. Every size, no exceptions. An increment without proof is a draft. Use literal names, the exact strings engineering will write, because they go straight into the feature map and get checked by script once shipped.
+
+| Proof | Declaration | Lands in |
+|-------|-------------|----------|
+| Functional: does it run? | test or verify path, e.g. `e2e/saved-search.spec.ts` | `test:` / `verify:` |
+| Usage: is it used? | exact event name, e.g. `saved_search_run` | `event:` |
+| Value: does it matter? | the Success Metric above, named as in `.acumen/value.md` | `metric:` |
+| Entry points | each way the user reaches it, e.g. route `/search/saved`, nav `Saved` | `route:` / `nav:` / `command:` |
+
+`none` is allowed only with a one-line reason (e.g. "no analytics in this surface yet"). It still lands in the map as unproven.
+
 ## Trade-offs
 
 Don't scope by size. With AI, building more or less costs roughly the same — effort tiers (minimum / recommended / ambitious) no longer decide anything. What decides the shape is the **trade-offs**: for each real fork, the functional and technical tension that makes one option better than another.
@@ -136,7 +149,7 @@ For each meaningful decision, lay out the fork and make the call:
 
 ## Existing Context
 
-Specific features from `.acumen/features.md` this touches — what to reuse, what to change. Bullets.
+Specific features from `.acumen/features/` this touches, by feature ID (`search-notes`): what to reuse, what to change, which gotchas apply. Bullets.
 
 ## Questions
 
@@ -250,5 +263,5 @@ Only the scenarios that force a decision — specific ones tied to this feature'
 2. **Cut test.** Name the 3 things you'd remove from this increment if forced to. If removing them wouldn't hurt the bet, remove them now.
 3. **Standalone test.** If the next increment never ships, does this one still deliver value? If not, rescope.
 4. **Tweet test.** Re-read the Customer Tweet. Does it still hold?
-5. **Update `.acumen/features.md`** with any new or modified feature entries.
+5. **Write the feature file.** Create `.acumen/features/<feature-id>.md` with `lifecycle: planned`, following the contract in `/features`, with Serves, How users reach it and What proves it works filled from this increment's Target Audience and Proof sections. For a modified feature, update its existing file and leave its lifecycle alone. Then run the `/features` checker with `--write` and fix every layout error. Once the code ships, `/features` flips it to `shipping` and its proofs must resolve.
 6. **Run `/critique-product`** on this increment to score it before sharing with the team.

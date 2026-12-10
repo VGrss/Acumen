@@ -9,6 +9,8 @@ Product fluency for AI. 1 skill, 19 commands, and a script that checks the work:
 Every LLM learned from the same generic templates. Without guidance, you get the same predictable product slop: vague value props, demographic personas, vanity metrics, feature checklists with no thesis, and specs that could belong to any company.
 
 Acumen fights that bias with:
+- **One unit of product work, the bet**: for whom, the outcome, the measure (baseline → target), the proof, what's not built. Empty slots say `unknown` instead of being invented, and `acumen.py lint` checks every bet
+- **Product drive in every session**: `/teach-acumen` adds a short block to your CLAUDE.md / AGENTS.md so your agent states the bet before any user-facing change, not only when a skill runs
 - **A core skill** with 7 domain-specific reference documents ([view source](source/skills/product-thinking/))
 - **19 commands** organized in 6 layers, from context gathering to shipping changelogs
 - **24 named slop tells**: 8 caught mechanically by `acumen.py lint`, 16 left to judgment

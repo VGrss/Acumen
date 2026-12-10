@@ -1258,6 +1258,7 @@ def run_context(root: str) -> dict:
                    + sum(1 for m in rep["machines"] if rep["machine_failed"](m)),
                    "warnings": rep["warnings"] + [w for r in rep["files"] for w in r["warnings"]]},
         "missing": [{"file": e["file"], "skill": e["skill"]} for e in entries if not e["exists"]],
+        "agents": agents_status(root),
     }
 
 
@@ -1284,6 +1285,9 @@ def print_context(ctx: dict) -> None:
           + ("" if h["ok"] else f" · {h['errors']} findings (run `acumen.py check`)"))
     for w in h["warnings"]:
         print(f"warning: {w}")
+    ag = ctx["agents"]
+    if not any(v == "ok" for v in ag.values()):
+        print("agents: no current Acumen block in CLAUDE.md/AGENTS.md (run `acumen.py agents --write`)")
     if ctx["missing"]:
         print("missing: " + ", ".join(f"{m['file']} ({m['skill']})" for m in ctx["missing"]))
 
@@ -1375,6 +1379,7 @@ def lint_text(text: str, path: str, root: str, kind: str | None) -> list[dict]:
             kind = "critique"
         elif "/.acumen/reports/" in os.path.abspath(path).replace("\\", "/") or text.startswith("---\nskill:"):
             kind = "report"
+    lint_bets(text, root, add)
     if kind == "increment":
         lint_increment(text, root, add)
     elif kind == "critique":
@@ -1382,6 +1387,54 @@ def lint_text(text: str, path: str, root: str, kind: str | None) -> list[dict]:
     elif kind == "report":
         lint_report(text, path, add)
     return sorted(findings, key=lambda f: (f["line"], f["rule"])), kind
+
+
+BET_KEYS = ["for", "outcome", "measure", "proof", "not building"]
+BET_LINE = re.compile(r"^\s*[-*]\s+\*\*([A-Za-z ]+):\*\*\s*(.*)$")
+
+
+def lint_bets(text: str, root: str, add) -> int:
+    """Every bet block (bullets starting with **For:**) fills all five slots."""
+    lines = strip_fences(text)
+    blocks, cur = [], None
+    for n, line, code in lines:
+        m = None if code else BET_LINE.match(line)
+        if m and m.group(1).strip().lower() == "for":
+            cur = {"line": n, "slots": {}}
+            blocks.append(cur)
+        if cur is not None:
+            if m:
+                cur["slots"][m.group(1).strip().lower()] = (n, m.group(2).strip())
+            else:
+                cur = None
+    if not blocks:
+        return 0
+    personas = persona_slugs(root)
+    registry, _ = metric_registry(root)
+    for b in blocks:
+        for k in BET_KEYS:
+            if k not in b["slots"]:
+                add(b["line"], "error", "bet-slot", f"bet is missing '**{k.capitalize()}:**'")
+        for k, (n, v) in b["slots"].items():
+            if k not in BET_KEYS:
+                continue
+            if v.lower() in EMPTY:
+                add(n, "error", "bet-slot", f"empty '{k}': write the value or 'unknown'")
+                continue
+            if v.lower().startswith("unknown"):
+                add(n, "warn", "bet-unknown", f"'{k}' is unknown: find it before building")
+                continue
+            if k == "for" and personas is not None and not persona_match(untick(v), personas):
+                add(n, "warn", "bet-persona", f"'{v}' is not in personas.md: flag it as new or use an existing persona")
+            if k == "measure":
+                if not re.search(r"\d[^→>]*(→|->|\bto\b)\s*\D{0,3}\d", v):
+                    add(n, "error", "missing-baseline", "measure needs baseline → target with numbers (or 'unknown')")
+                mid = re.search(r"`([^`]+)`", v)
+                if mid and registry is not None and mid.group(1) not in registry:
+                    add(n, "warn", "bet-metric", f"metric '{mid.group(1)}' is not in value.md's registry: add it via /value")
+            if k == "proof" and "`" not in v and not re.match(r"^none\b\W+\w+(\W+\w+){2,}", v, re.I):
+                add(n, "error", "no-proof", "proof must be an exact literal in backticks (test, event, route) or 'none' with a reason")
+    return len(blocks)
 
 
 def lint_increment(text: str, root: str, add) -> None:
@@ -1400,6 +1453,9 @@ def lint_increment(text: str, root: str, add) -> None:
             add(secs[b]["line"], "error", "size-scope", f"'## {secs[b]['title']}' is skipped for {size.title()} increments")
 
     bet = secs.get("the-bet")
+    if bet and not any(BET_LINE.match(l) and BET_LINE.match(l).group(1).strip().lower() == "for"
+                       for n, l, c in bet["body"] if not c):
+        add(bet["line"], "error", "bet-slot", "The Bet needs the bet block (For / Outcome / Measure / Proof / Not building)")
     if bet:
         prose = [p for p in paragraphs(bet["body"])]
         sentences = [x for p in prose for x in re.split(r"(?<=[.!?])\s+", p[1]) if x.strip()]
@@ -1555,6 +1611,62 @@ def lint_report(text: str, path: str, add) -> None:
             add(1, "error", "report-frontmatter", "date must be YYYY-MM-DD")
 
 
+# ---------------------------------------------------------------- agents
+
+AGENTS_START = "<!-- acumen:agents:start -->"
+AGENTS_END = "<!-- acumen:agents:end -->"
+AGENTS_FILES = ["CLAUDE.md", "AGENTS.md"]
+
+
+def agents_block(root: str) -> str:
+    here = os.path.abspath(__file__)
+    rel = os.path.relpath(here, root)
+    script = rel if not rel.startswith("..") else here.replace(os.path.expanduser("~"), "~", 1)
+    return (f"{AGENTS_START}\n"
+            "## Product (Acumen)\n\n"
+            "- Before a user-facing change, state the bet: who it is for, the outcome, the measure "
+            "(baseline → target), the proof, what you are not building. Unknown slot: write `unknown`, never invent it.\n"
+            "- Use the personas, metrics and features in `.acumen/`. Anything new is flagged as new.\n"
+            "- Build the smallest change that moves the measure.\n"
+            f"- After shipping, update `.acumen/features/` and run `python3 {script} check`.\n"
+            f"{AGENTS_END}")
+
+
+def agents_status(root: str) -> dict:
+    want = agents_block(root)
+    out = {}
+    for name in AGENTS_FILES:
+        text = read_text(root, name)
+        if text is None:
+            out[name] = "absent"
+        elif AGENTS_START not in text:
+            out[name] = "missing"
+        else:
+            cur = text[text.index(AGENTS_START):text.index(AGENTS_END) + len(AGENTS_END)] if AGENTS_END in text else ""
+            out[name] = "ok" if cur == want else "stale"
+    return out
+
+
+def sync_agents(root: str, write: bool) -> dict:
+    """Keep the Acumen block in CLAUDE.md / AGENTS.md. Creates CLAUDE.md if neither exists."""
+    status = agents_status(root)
+    if not write:
+        return status
+    want = agents_block(root)
+    targets = [n for n in AGENTS_FILES if status[n] != "absent"] or ["CLAUDE.md"]
+    for name in targets:
+        path = os.path.join(root, name)
+        text = read_text(root, name) or ""
+        if AGENTS_START in text and AGENTS_END in text:
+            a, b = text.index(AGENTS_START), text.index(AGENTS_END) + len(AGENTS_END)
+            text = text[:a] + want + text[b:]
+        else:
+            text = (text.rstrip() + "\n\n" if text.strip() else "") + want + "\n"
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text)
+    return agents_status(root)
+
+
 # ---------------------------------------------------------------- main
 
 def main() -> int:
@@ -1566,6 +1678,8 @@ def main() -> int:
     sub.add_parser("context", parents=[common], help="what context exists and its health")
     c = sub.add_parser("check", parents=[common], help="validate .acumen/ files and cross-references")
     c.add_argument("--write", action="store_true", help="regenerate indexes and charts")
+    g = sub.add_parser("agents", parents=[common], help="keep the Acumen block in CLAUDE.md / AGENTS.md")
+    g.add_argument("--write", action="store_true", help="add or refresh the block")
     l = sub.add_parser("lint", parents=[common], help="lint an artifact")
     l.add_argument("file")
     l.add_argument("--type", choices=["increment", "critique", "report", "generic"])
@@ -1577,6 +1691,14 @@ def main() -> int:
             msg = "no Acumen context here; run /teach-acumen"
             print(json.dumps({"error": msg}) if args.json else msg)
             return 2
+    if args.cmd == "agents":
+        st = sync_agents(root, args.write)
+        if args.json:
+            print(json.dumps(st, indent=2))
+        else:
+            for k, v in st.items():
+                print(f"  {k} {'.' * (12 - len(k))} {v}")
+        return 0 if any(v == "ok" for v in st.values()) else 1
     if args.cmd == "context":
         ctx = run_context(root)
         print(json.dumps(ctx, indent=2) if args.json else "", end="")

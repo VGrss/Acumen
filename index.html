@@ -1359,6 +1359,45 @@
 
 
     /* CHECKS */
+    .soap-compare {
+      margin-top: 32px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .soap-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
+      padding: 16px 24px;
+      border-top: 1px solid var(--border);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+    .soap-row:first-child { border-top: none; }
+    .soap-head {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--fg-faint);
+      padding-top: 12px;
+      padding-bottom: 12px;
+      background: var(--surface-alt);
+    }
+    .soap-vague { color: var(--fg-faint); text-decoration: line-through; text-decoration-color: var(--red); text-wrap: pretty; }
+    .soap-precise { color: var(--fg); font-weight: 500; text-wrap: pretty; }
+    .soap-measure {
+      display: block;
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 400;
+      color: var(--fg-muted);
+    }
+    @media (max-width: 640px) {
+      .soap-row { grid-template-columns: 1fr; gap: 4px; padding: 14px 16px; }
+      .soap-head { display: none; }
+    }
     .checks-grid {
       margin-top: 32px;
       display: grid;
@@ -1440,31 +1479,14 @@
     .check-term .warn { color: #ffd27a; }
     .check-term .dim { color: #8a8a8a; }
     .check-term .ok { color: #fff; font-weight: 600; }
-    .check-commands {
-      margin-top: 24px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 16px;
-    }
-    .check-command {
-      border-top: 1px solid var(--border-strong);
-      padding-top: 12px;
-    }
-    .check-command code {
-      font-family: var(--font-mono);
-      font-size: 0.85rem;
-      color: var(--fg);
-      font-weight: 600;
-    }
-    .check-command p { font-size: 0.85rem; margin-top: 6px; }
     .check-footnote {
-      margin-top: 20px;
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
-      color: var(--fg-faint);
+      margin-top: 24px;
+      font-size: 1rem;
+      color: var(--fg-muted);
+      text-wrap: balance;
     }
     @media (max-width: 960px) {
-      .checks-grid, .check-commands { grid-template-columns: minmax(0, 1fr); }
+      .checks-grid { grid-template-columns: minmax(0, 1fr); }
     }
 
     /* MOBILE NAV */
@@ -1575,7 +1597,7 @@
       <ul class="nav-links" id="nav-links">
         <li><a href="#problem">Problem</a></li>
         <li><a href="#how">How it works</a></li>
-        <li><a href="#checks">Checks</a></li>
+        <li><a href="#checks">Precision</a></li>
         <li><a href="#skills">Skills</a></li>
         <li><a href="#context">Context</a></li>
         <li><a href="#faq">FAQ</a></li>
@@ -1680,35 +1702,54 @@
   <!-- CHECKS -->
   <section id="checks" class="reveal">
     <div class="container">
-      <div class="section-label">Checked, not hoped</div>
-      <h2>Every claim points at something a script can verify.</h2>
-      <p>Prompts get forgotten; scripts don't. Acumen ships one deterministic script, <code>acumen.py</code>, that every skill calls. Mechanical rules are enforced, and the model spends its words on judgment.</p>
+      <div class="section-label">Precision over narrative</div>
+      <h2>A spec that reads well is not a spec that holds up.</h2>
+      <p>&ldquo;Improve search.&rdquo; &ldquo;A seamless onboarding.&rdquo; &ldquo;We&rsquo;ll track engagement.&rdquo; Every team has nodded through that spec and shipped the wrong thing. Acumen asks for the outcome your users get and how you will measure it, before anything gets built.</p>
+
+      <div class="soap-compare" role="table" aria-label="Narrative versus outcome and measure">
+        <div class="soap-row soap-head" role="row">
+          <span role="columnheader">What the deck says</span>
+          <span role="columnheader">What Acumen asks for: an outcome and its measure</span>
+        </div>
+        <div class="soap-row" role="row">
+          <span class="soap-vague" role="cell">Improve search</span>
+          <span class="soap-precise" role="cell">Users want faster search<span class="soap-measure">Measured by time to first useful result, 41s today, 15s target</span></span>
+        </div>
+        <div class="soap-row" role="row">
+          <span class="soap-vague" role="cell">A better onboarding</span>
+          <span class="soap-precise" role="cell">New users get value in their first week<span class="soap-measure">Measured by day 7 activation, 22% today, 30% target</span></span>
+        </div>
+        <div class="soap-row" role="row">
+          <span class="soap-vague" role="cell">We&rsquo;ll measure success after launch</span>
+          <span class="soap-precise" role="cell">Success is defined before we build<span class="soap-measure">Measured by an event that already ships, 64% baseline</span></span>
+        </div>
+      </div>
 
       <div class="checks-grid">
         <article class="check-card">
           <span class="check-kicker">/features</span>
-          <h3>Feature map with computed proof</h3>
+          <h3>Know which features actually work</h3>
           <div class="check-visual" aria-label="A feature file and its computed status">
             <div class="h"># Search notes</div>
-            <div><span class="k">persona:</span> <span class="lit">weekly-reporter</span></div>
-            <div><span class="k">route:</span> <span class="lit">/search</span></div>
-            <div><span class="k">test:</span> <span class="lit">e2e/search.spec.ts</span></div>
-            <div><span class="k">event:</span> <span class="lit">search_performed</span></div>
-            <div><span class="k">metric:</span> <span class="lit">search-success-rate</span></div>
-            <div class="check-arrow">found in code</div>
+            <div><span class="k">serves:</span> <span class="lit">weekly reporter</span></div>
+            <div><span class="k">reached at:</span> <span class="lit">/search</span></div>
+            <div><span class="k">tested by:</span> <span class="lit">search.spec.ts</span></div>
+            <div><span class="k">tracked by:</span> <span class="lit">search_performed</span></div>
+            <div><span class="k">moves:</span> <span class="lit">search success rate</span></div>
+            <div class="check-arrow">found in your product</div>
             <div class="status-row">
               <span class="status-pill on">proven</span>
               <span class="status-pill off">tested</span>
-              <span class="status-pill off">instrumented</span>
+              <span class="status-pill off">tracked</span>
               <span class="status-pill off">unproven</span>
             </div>
           </div>
-          <p>What exists, how users reach it, what proves it works. Every anchor is an exact string checked against the repo. Status is computed, never typed.</p>
+          <p>Every feature names who it serves, where users find it and what proves it works. Acumen checks each claim against the product itself, so &ldquo;proven&rdquo; means proven, not hoped.</p>
         </article>
 
         <article class="check-card">
-          <span class="check-kicker">/features &middot; states</span>
-          <h3>State machines with rules</h3>
+          <span class="check-kicker">/features &middot; lifecycles</span>
+          <h3>Catch the edge case before a customer does</h3>
           <div class="check-visual">
               <svg viewBox="0 0 300 170" role="img" aria-labelledby="sm-title sm-desc">
                 <title id="sm-title">Subscription state machine</title>
@@ -1739,36 +1780,31 @@
                   <text x="82" y="90" font-size="8" fill="#6b6b6b">cancels</text>
                   <path d="M118 146 C200 162 268 150 236 47" fill="none" stroke="#c00" stroke-dasharray="3 3" marker-end="url(#sm-r)"/>
                   <text x="208" y="160" font-size="8" fill="#c00">support reactivates</text>
-                  <text x="36" y="10" font-family="Geist Mono, monospace" font-size="8" fill="#c00">BROKEN never: canceled &#8594; active</text>
+                  <text x="36" y="10" font-family="Geist Mono, monospace" font-size="8" fill="#c00">BROKEN: a canceled customer gets charged</text>
                 </g>
               </svg>
           </div>
-          <p>Lifecycles in the user's words, with rules like <code>never: canceled &rarr; active</code>. The script finds dead ends, traps and the shortest path that breaks a rule, then draws the chart.</p>
+          <p>Write the rules your product must never break, like &ldquo;a canceled customer is never charged again&rdquo;. Acumen walks every path and shows you the one that breaks it.</p>
         </article>
 
         <article class="check-card">
           <span class="check-kicker">/increment &middot; /critique-product</span>
-          <h3>Artifacts that pass a linter</h3>
-          <div class="check-visual check-term" aria-label="Lint output">
-            <div><span class="p">$</span> acumen.py lint increment.md</div>
-            <div><span class="dim">:6 </span> <span class="err">error</span> bet must be 1 sentence</div>
-            <div><span class="dim">:25</span> <span class="err">error</span> target with no baseline</div>
-            <div><span class="dim">:31</span> <span class="err">error</span> usage proof in prose</div>
-            <div><span class="dim">:13</span> <span class="warn">warn</span>  "users want" with no number</div>
-            <div><span class="dim">:7 </span> <span class="warn">warn</span>  "seamless" says nothing</div>
+          <h3>Specs that survive the review</h3>
+          <div class="check-visual check-term" aria-label="Review notes on a spec">
+            <div><span class="p">&rsaquo;</span> reviewing search-v2.md</div>
+            <div><span class="dim">:6 </span> <span class="err">fix</span>  the bet is three sentences</div>
+            <div><span class="dim">:25</span> <span class="err">fix</span>  a target with no baseline</div>
+            <div><span class="dim">:31</span> <span class="err">fix</span>  &ldquo;we&rsquo;ll see&rdquo; is not proof</div>
+            <div><span class="dim">:13</span> <span class="warn">ask</span>  &ldquo;users want&rdquo;, says who?</div>
+            <div><span class="dim">:7 </span> <span class="warn">ask</span>  &ldquo;seamless&rdquo; says nothing</div>
             <div class="dim">&nbsp;</div>
-            <div><span class="ok">3 errors</span> <span class="dim">&middot; 2 warnings &middot; FAIL</span></div>
+            <div><span class="ok">3 to fix</span> <span class="dim">&middot; 2 to answer &middot; not ready</span></div>
           </div>
-          <p>Template rules and 8 of the 24 slop tells are mechanical, so they are checked, with line numbers. The other 16 stay with judgment.</p>
+          <p>Vague bets, missing baselines and filler words get flagged line by line, before anyone reads the doc. Your reviewers argue about the idea, not the wording.</p>
         </article>
       </div>
 
-      <div class="check-commands">
-        <div class="check-command"><code>acumen.py context</code><p>What context exists, how fresh it is, and whether it holds together.</p></div>
-        <div class="check-command"><code>acumen.py check</code><p>Every context file and cross-reference: personas, metrics, features, state machines.</p></div>
-        <div class="check-command"><code>acumen.py lint</code><p>An artifact's template rules and mechanical slop tells, before anyone reads it.</p></div>
-      </div>
-      <p class="check-footnote">Python 3 standard library &middot; no install &middot; regression-tested in CI</p>
+      <p class="check-footnote">The mechanical rules are checked the same way every time. The judgment stays with you.</p>
     </div>
   </section>
 
@@ -2031,7 +2067,7 @@
     <div class="container">
       <div class="section-label">Context system</div>
       <h2>Context that lives where the code lives.</h2>
-      <p>Acumen closes the distance with persistent context files that live in your repo, versioned alongside code. Every skill reads them before it writes, and <code>acumen.py check</code> verifies every cross-reference between them.</p>
+      <p>Acumen closes the distance with persistent context files that live in your repo, versioned alongside code. Every skill reads them before it writes, and Acumen checks that they still agree with each other.</p>
 
       <div class="context-files">
         <div class="context-file">
@@ -2413,7 +2449,7 @@
       teach: { name: '/teach-acumen', layer: 'Context', desc: 'One-time setup that gathers product context for your project and saves it to .acumen.md. It guides you through exploring the codebase, asking product-focused questions about users, market, business model, strategy, and metrics, then synthesizes findings into persistent context.', examples: ['/teach-acumen', '/teach-acumen after the pivot to B2B'] },
       scout: { name: '/scout', layer: 'Context', desc: 'Build and maintain a living competitor map. Supports quick scans and deep competitive analysis. Maps competitors using job-to-be-done thinking, categorizing them as direct, indirect, or adjacent. Includes deep analysis mode with moat evaluation and positioning.', examples: ['/scout quick', '/scout deep on Notion'] },
       persona: { name: '/persona', layer: 'Context', desc: 'Build and maintain behavioral personas grounded in real user patterns. Builds personas from behavior outward\u2014not demographics\u2014capturing the job they hire the product to do, context of use, pain points, success criteria, and feedback signals.', examples: ['/persona', '/persona power users only'] },
-      features: { name: '/features', layer: 'Context', desc: 'Build and maintain the feature map: one file per feature with the personas it serves, how users reach it, and what proves it works (test, analytics event, value metric), plus the state machines behind them with never/reach rules. acumen.py checks every anchor against the code, computes proof status, and draws the charts.', examples: ['/features', '/features map to personas'] },
+      features: { name: '/features', layer: 'Context', desc: 'Build and maintain the feature map: one file per feature with the personas it serves, how users reach it, and what proves it works (test, analytics event, value metric), plus the state machines behind them with never/reach rules. Acumen checks every claim against the code, computes proof status, and draws the charts.', examples: ['/features', '/features map to personas'] },
       value: { name: '/value', layer: 'Context', desc: 'Map per-persona value delivery to the usage and north star metrics that prove it. Links each persona to the value they get, the metrics that prove delivery, and a confidence matrix of proven vs. assumed value.', examples: ['/value', '/value for power users'] },
       brand: { name: '/brand', layer: 'Context', desc: 'Build and maintain DESIGN.md — a structured visual identity contract for coding agents. Scans Tailwind config, CSS tokens, and component primitives, then writes machine-readable tokens plus the rationale behind them. Follows the Google DESIGN.md spec so /increment and /critique-product can reference tokens by name.', examples: ['/brand', '/brand colors'] },
       orientation: { name: '/orientation', layer: 'Audit', desc: 'Audit product identity \u2014 what we do, for whom, whether the feature surface is coherent with the thesis. Examines thesis coherence, persona alignment, surface coherence through breadth vs. depth, and tests the positioning statement.', examples: ['/orientation', '/orientation after the pivot'] },

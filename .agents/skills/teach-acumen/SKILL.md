@@ -107,6 +107,8 @@ Create the `.acumen/` directory with placeholder files:
 
 If any file already exists, leave it untouched.
 
+Then run `acumen.py agents --write` (see /product-thinking). It adds a short Acumen block to the project's CLAUDE.md and/or AGENTS.md (creating CLAUDE.md if neither exists) so every coding session states the bet before a user-facing change. Tell the user which file changed.
+
 ### `.acumen/value-chain.md` Format
 
 ```markdown

@@ -162,6 +162,40 @@ class TestLint(Project):
         for rule in ("unsupported-claim", "buzzword", "vague-scope"):
             self.assertIn(rule, out)
 
+    def test_bet_block_required(self):
+        code, out = self.lint("increment-good.md", "- **For:** Weekly Reporter\n", "")
+        self.assertEqual(code, 1)
+        self.assertIn("bet-slot", out)
+
+    def test_bet_measure_needs_baseline(self):
+        code, out = self.lint("increment-good.md", "62% → 75%", "goes up")
+        self.assertEqual(code, 1)
+        self.assertIn("measure needs baseline", out)
+
+    def test_bet_unknown_is_a_warning(self):
+        code, out = self.lint("increment-good.md", "`search-success-rate` 62% → 75%", "unknown")
+        self.assertEqual(code, 0, out)
+        self.assertIn("bet-unknown", out)
+
+    def test_bet_registries(self):
+        code, out = self.lint("increment-good.md", "**For:** Weekly Reporter", "**For:** Power user")
+        self.assertIn("bet-persona", out)
+        code, out = self.lint("increment-good.md", "`search-success-rate` 62%", "`report-time` 62%")
+        self.assertIn("bet-metric", out)
+
+    def test_agents_block(self):
+        code, out = run("agents", cwd=self.root)
+        self.assertEqual(code, 1)
+        self.assertIn("absent", out)
+        code, out = run("agents", "--write", cwd=self.root)
+        self.assertEqual(code, 0, out)
+        with open(os.path.join(self.root, "CLAUDE.md"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("state the bet", text)
+        run("agents", "--write", cwd=self.root)
+        with open(os.path.join(self.root, "CLAUDE.md"), encoding="utf-8") as f:
+            self.assertEqual(f.read().count("acumen:agents:start"), 1)
+
     def test_good_critique(self):
         code, out = self.lint("critique-good.md")
         self.assertEqual(code, 0, out)

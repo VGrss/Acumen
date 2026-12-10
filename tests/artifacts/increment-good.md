@@ -7,6 +7,12 @@
 ## The Bet
 Saved searches let a weekly reporter rerun last week's lookups in one click and send the report before 10:00.
 
+- **For:** Weekly Reporter
+- **Outcome:** reruns last week's searches in one click and sends the report before 10:00
+- **Measure:** `search-success-rate` 62% → 75%
+- **Proof:** `saved_search_run`
+- **Not building:** saved searches shared across a team
+
 > **Customer Tweet**
 > *Monday report done in 8 minutes. My saved searches pull last week's numbers before my coffee cools.*
 

@@ -35,7 +35,8 @@ argument-hint: "[target]"     # optional
 
 - `acumen.py context`: which context files exist, freshness, health
 - `acumen.py check [--write]`: validates every `.acumen/` file and cross-reference; regenerates indexes and charts
-- `acumen.py lint FILE`: an artifact's template rules + the mechanical slop tells
+- `acumen.py lint FILE`: an artifact's template rules, every bet block (For / Outcome / Measure / Proof / Not building) + the mechanical slop tells
+- `acumen.py agents [--write]`: keeps a short Acumen block (state the bet, use `.acumen/` registries, run `check` after shipping) in the target project's CLAUDE.md / AGENTS.md
 
 Rule: if a check can be mechanical, it goes in `acumen.py`, not in prose. Skills say "run X", then spend words only on judgment. Before committing, run `python3 scripts/lint_skills.py && python3 -m unittest discover tests`. The lint enforces a 1,500-word budget per SKILL.md (move detail to `reference/`).
 

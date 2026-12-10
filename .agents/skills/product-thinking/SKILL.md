@@ -19,7 +19,8 @@ ACUMEN=$(ls .claude/skills/product-thinking/scripts/acumen.py .agents/skills/pro
 |---------|-----------|--------------|
 | `python3 "$ACUMEN" context` | see what context exists, how fresh it is, and its health | (always 0) |
 | `python3 "$ACUMEN" check [--write]` | validate every `.acumen/` file and cross-reference; `--write` regenerates indexes and charts | layout errors, drift, broken rules, stale blocks |
-| `python3 "$ACUMEN" lint FILE` | run an artifact's mechanical rules and slop tells | errors to fix before sharing |
+| `python3 "$ACUMEN" lint FILE` | run an artifact's mechanical rules, bet blocks and slop tells | errors to fix before sharing |
+| `python3 "$ACUMEN" agents [--write]` | keep the Acumen block in CLAUDE.md / AGENTS.md | block missing or stale |
 
 Add `--json` for machine-readable output. **Script output is fact.** Report it, don't re-derive it, and never override it. Spend judgment only on what it can't see.
 
@@ -28,10 +29,29 @@ Add `--json` for machine-readable output. **Script output is fact.** Report it, 
 1. **Run `context`.** It lists every context file with its state (fresh / aging / stale / missing), header drift, counts, and health.
 2. **No `.acumen.md`?** Run `/teach-acumen`. Never invent product context.
 3. **Stale file relevant to the task** (state `stale`)? Warn: "`.acumen/[file]` was last updated [date]; consider `/[skill]`." Don't silently build on it.
-4. **Health FAIL?** Mention it in one line and name the failing file. Fix it only if the task touches that file.
-5. **Load only what the task needs.** Use `.acumen/sources.md` to pull real data: use the MCP tool when access says MCP, otherwise tell the user exactly what to pull.
+4. **`agents:` line shown?** Offer to run `agents --write` once.
+5. **Health FAIL?** Mention it in one line and name the failing file. Fix it only if the task touches that file.
+6. **Load only what the task needs.** Use `.acumen/sources.md` to pull real data: use the MCP tool when access says MCP, otherwise tell the user exactly what to pull.
 
 Fabricated context is worse than no context.
+
+## The Bet
+
+Every product decision reduces to one bet. Write it as this block wherever you scope, prioritize or judge work:
+
+```markdown
+- **For:** Weekly Reporter
+- **Outcome:** sends the Monday report before 10:00
+- **Measure:** `search-success-rate` 62% → 75%
+- **Proof:** `saved_search_run`
+- **Not building:** shared saved searches
+```
+
+- **For** a persona from `personas.md`; **Measure** a metric ID from `value.md`'s registry, baseline → target. Anything new is flagged as new.
+- **Proof** is an exact literal (test, event, route) or `none` with a reason.
+- A slot you can't fill says `unknown`. Never invent it: an unknown is a question to answer before building.
+
+`acumen.py lint` checks every bet block in any file. `acumen.py agents --write` puts the short version in the project's CLAUDE.md / AGENTS.md, so every coding session states the bet, not only skill runs.
 
 ## Evaluation Reflex
 

@@ -67,7 +67,7 @@ Missing file: note it, proceed, never fabricate.
 # Spec
 
 ## The Bet
-One sentence: what we build and what changes if we're right.
+One sentence: what we build and what changes if we're right. Then the bet block ([format](../product-thinking/SKILL.md#the-bet)).
 
 > **Customer Tweet**
 > *What a happy customer posts after using it, ≤ 280 characters. Can't write it: the value isn't clear.*
